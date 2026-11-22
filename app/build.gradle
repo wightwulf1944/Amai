@@ -54,7 +54,7 @@ java {
 dependencies {
     implementation 'androidx.activity:activity-compose:1.13.0'
     implementation 'androidx.navigation3:navigation3-ui:1.2.2'
-    implementation 'androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.0'
+    implementation 'androidx.lifecycle:lifecycle-viewmodel-navigation3:2.11.1'
 
     implementation 'androidx.room:room-runtime:2.8.5'
     implementation 'androidx.room:room-paging:2.8.5'
