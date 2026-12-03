@@ -1,8 +1,8 @@
 package i.am.shiro.amai.data.repository
 
 import i.am.shiro.amai.data.remote.Nhentai
+import i.am.shiro.amai.data.remote.dto.TagDto
 import i.am.shiro.amai.data.remote.dto.TagSearchRequestDto
-import i.am.shiro.amai.data.remote.dto.TagSearchResponseDto
 import timber.log.Timber
 import kotlin.coroutines.cancellation.CancellationException
 
@@ -71,7 +71,7 @@ class SearchRepository(
         }
     }
 
-    private fun formatTag(tag: TagSearchResponseDto): String {
+    private fun formatTag(tag: TagDto): String {
         val name = if (' ' in tag.name) "\"${tag.name}\"" else tag.name
         return "${tag.type}:$name"
     }

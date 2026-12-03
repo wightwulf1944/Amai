@@ -2,8 +2,8 @@ package i.am.shiro.amai.data.remote
 
 import i.am.shiro.amai.data.remote.dto.GalleryDetailDto
 import i.am.shiro.amai.data.remote.dto.PaginatedDto
+import i.am.shiro.amai.data.remote.dto.TagDto
 import i.am.shiro.amai.data.remote.dto.TagSearchRequestDto
-import i.am.shiro.amai.data.remote.dto.TagSearchResponseDto
 import retrofit2.http.Body
 import retrofit2.http.GET
 import retrofit2.http.POST
@@ -73,6 +73,6 @@ object Nhentai {
         @POST("tags/search")
         suspend fun searchTag(
             @Body body: TagSearchRequestDto
-        ): List<TagSearchResponseDto>
+        ): List<TagDto>
     }
 }

@@ -1,25 +1,12 @@
 package i.am.shiro.amai.data.local.entity
 
-import androidx.room.ColumnInfo
 import androidx.room.Entity
-import androidx.room.ForeignKey
-import androidx.room.ForeignKey.Companion.CASCADE
+import androidx.room.PrimaryKey
 
-@Entity(
-    primaryKeys = ["bookId", "type", "name"],
-    foreignKeys = [
-        ForeignKey(
-            entity = BookEntity::class,
-            parentColumns = ["bookId"],
-            childColumns = ["bookId"],
-            onDelete = CASCADE
-        )
-    ]
-)
+@Entity
 class TagEntity(
-    @ColumnInfo(defaultValue = "0")
-    val id: Int,
-    val bookId: Int,
+    @PrimaryKey
+    val tagId: Int,
     val type: String,
     val name: String
 )

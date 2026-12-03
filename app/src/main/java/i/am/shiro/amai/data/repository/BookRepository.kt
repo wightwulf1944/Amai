@@ -3,6 +3,7 @@ package i.am.shiro.amai.data.repository
 import androidx.room.withTransaction
 import i.am.shiro.amai.data.local.AmaiDatabase
 import i.am.shiro.amai.data.local.entity.BookEntity
+import i.am.shiro.amai.data.local.entity.BookTagJunctionEntity
 import i.am.shiro.amai.data.local.entity.FavoriteEntity
 import i.am.shiro.amai.data.local.entity.ImageEntity
 import i.am.shiro.amai.data.local.entity.TagEntity
@@ -26,6 +27,9 @@ class BookRepository(
         database.withTransaction {
             database.bookDao.insert(detailedBookJson.toEntity())
             database.tagDao.insert(detailedBookJson.tagEntities())
+            database.bookTagJunctionDao.deleteByBookId(bookId)
+            database.bookTagJunctionDao.insert(detailedBookJson.bookTagJunctionEntities())
+            database.imageDao.deleteByBookId(bookId)
             database.imageDao.insert(detailedBookJson.imageEntities())
         }
     }
@@ -42,7 +46,7 @@ class BookRepository(
 
         val tagMap = tagEntities.groupBy(TagEntity::type) {
             val searchTag = if (it.name.any(Char::isWhitespace)) "\"${it.name}\"" else it.name
-            Tag(it.id, it.name, "${it.type}:$searchTag")
+            Tag(it.tagId, it.name, "${it.type}:$searchTag")
         }
 
         val thumbnails = remoteImageEntities.map {
@@ -83,11 +87,14 @@ class BookRepository(
 
     private fun GalleryDetailDto.tagEntities(): List<TagEntity> = tags.map {
         TagEntity(
-            id = it.id,
-            bookId = id,
+            tagId = it.id,
             name = it.name,
             type = it.type
         )
+    }
+
+    private fun GalleryDetailDto.bookTagJunctionEntities(): List<BookTagJunctionEntity> = tags.map {
+        BookTagJunctionEntity(bookId = id, tagId = it.id)
     }
 
     private fun GalleryDetailDto.imageEntities(): List<ImageEntity> = pages.map { page ->

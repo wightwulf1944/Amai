@@ -32,7 +32,10 @@ import retrofit2.create
 val mainModule = module {
     single {
         Room.databaseBuilder(androidContext(), AmaiDatabase::class.java, "amai")
-            .addMigrations(AmaiDatabase.MIGRATION_32_33)
+            .addMigrations(
+                AmaiDatabase.MIGRATION_32_33,
+                AmaiDatabase.MIGRATION_35_36
+            )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
     }

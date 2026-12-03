@@ -7,8 +7,8 @@ import androidx.room.RoomDatabase
 import androidx.room.TypeConverters
 import androidx.room.migration.AutoMigrationSpec
 import androidx.room.migration.Migration
-import androidx.sqlite.db.SupportSQLiteDatabase
 import i.am.shiro.amai.data.local.dao.BookDao
+import i.am.shiro.amai.data.local.dao.BookTagJunctionDao
 import i.am.shiro.amai.data.local.dao.FavoriteDao
 import i.am.shiro.amai.data.local.dao.GalleryCacheDao
 import i.am.shiro.amai.data.local.dao.GalleryCacheEntryDao
@@ -16,6 +16,7 @@ import i.am.shiro.amai.data.local.dao.ImageDao
 import i.am.shiro.amai.data.local.dao.IntermediateDao
 import i.am.shiro.amai.data.local.dao.TagDao
 import i.am.shiro.amai.data.local.entity.BookEntity
+import i.am.shiro.amai.data.local.entity.BookTagJunctionEntity
 import i.am.shiro.amai.data.local.entity.FavoriteEntity
 import i.am.shiro.amai.data.local.entity.GalleryCacheEntity
 import i.am.shiro.amai.data.local.entity.GalleryCacheEntryEntity
@@ -23,7 +24,7 @@ import i.am.shiro.amai.data.local.entity.ImageEntity
 import i.am.shiro.amai.data.local.entity.TagEntity
 
 @Database(
-    version = 35,
+    version = 36,
     exportSchema = true,
     entities = [
         BookEntity::class,
@@ -31,7 +32,8 @@ import i.am.shiro.amai.data.local.entity.TagEntity
         ImageEntity::class,
         FavoriteEntity::class,
         GalleryCacheEntity::class,
-        GalleryCacheEntryEntity::class
+        GalleryCacheEntryEntity::class,
+        BookTagJunctionEntity::class,
     ],
     autoMigrations = [
         AutoMigration(from = 27, to = 28, spec = AmaiDatabase.Migration27To28::class),
@@ -60,18 +62,25 @@ abstract class AmaiDatabase : RoomDatabase() {
 
     abstract val intermediateDao: IntermediateDao
 
-    companion object {
-        val MIGRATION_32_33 = object : Migration(32, 33) {
-            override fun migrate(db: SupportSQLiteDatabase) {
-                // Drop old cache tables
-                db.execSQL("DROP TABLE IF EXISTS CachedEntity")
-                db.execSQL("DROP TABLE IF EXISTS RemoteKeyEntity")
+    abstract val bookTagJunctionDao: BookTagJunctionDao
 
-                // Create new cache tables
-                db.execSQL("CREATE TABLE IF NOT EXISTS GalleryCacheEntity (id TEXT NOT NULL, nextPage INTEGER, PRIMARY KEY(id))")
-                db.execSQL("CREATE TABLE IF NOT EXISTS GalleryCacheEntryEntity (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, cacheId TEXT NOT NULL, bookId INTEGER NOT NULL, FOREIGN KEY(cacheId) REFERENCES GalleryCacheEntity(id) ON UPDATE NO ACTION ON DELETE CASCADE )")
-                db.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_GalleryCacheEntryEntity_cacheId_bookId ON GalleryCacheEntryEntity (cacheId, bookId)")
-            }
+    companion object {
+        val MIGRATION_32_33 = Migration(32, 33) {
+            // Drop old cache tables
+            it.execSQL("DROP TABLE IF EXISTS CachedEntity")
+            it.execSQL("DROP TABLE IF EXISTS RemoteKeyEntity")
+
+            // Create new cache tables
+            it.execSQL("CREATE TABLE IF NOT EXISTS GalleryCacheEntity (id TEXT NOT NULL, nextPage INTEGER, PRIMARY KEY(id))")
+            it.execSQL("CREATE TABLE IF NOT EXISTS GalleryCacheEntryEntity (id INTEGER PRIMARY KEY AUTOINCREMENT NOT NULL, cacheId TEXT NOT NULL, bookId INTEGER NOT NULL, FOREIGN KEY(cacheId) REFERENCES GalleryCacheEntity(id) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            it.execSQL("CREATE UNIQUE INDEX IF NOT EXISTS index_GalleryCacheEntryEntity_cacheId_bookId ON GalleryCacheEntryEntity (cacheId, bookId)")
+        }
+
+        val MIGRATION_35_36 = Migration(35, 36) {
+            it.execSQL("DROP TABLE IF EXISTS TagEntity")
+            it.execSQL("CREATE TABLE IF NOT EXISTS TagEntity (tagId INTEGER PRIMARY KEY NOT NULL, type TEXT NOT NULL, name TEXT NOT NULL)")
+            it.execSQL("CREATE TABLE IF NOT EXISTS BookTagJunctionEntity (bookId INTEGER NOT NULL, tagId INTEGER NOT NULL, PRIMARY KEY(`bookId`, `tagId`), FOREIGN KEY(`bookId`) REFERENCES `BookEntity`(`bookId`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`tagId`) REFERENCES `TagEntity`(`tagId`) ON UPDATE NO ACTION ON DELETE CASCADE )")
+            it.execSQL("CREATE INDEX IF NOT EXISTS index_BookTagJunctionEntity_tagId ON BookTagJunctionEntity (tagId)")
         }
     }
 
