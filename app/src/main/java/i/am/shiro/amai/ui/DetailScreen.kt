@@ -1,9 +1,9 @@
 package i.am.shiro.amai.ui
 
 import androidx.compose.foundation.background
-import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
+import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.WindowInsets
@@ -12,6 +12,7 @@ import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.navigationBars
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.plus
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.windowInsetsBottomHeight
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.GridItemSpan
@@ -19,6 +20,7 @@ import androidx.compose.foundation.lazy.grid.LazyGridState
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.itemsIndexed
 import androidx.compose.foundation.lazy.grid.rememberLazyGridState
+import androidx.compose.foundation.shape.GenericShape
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
 import androidx.compose.material3.IconButtonDefaults
@@ -37,6 +39,7 @@ import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.setValue
+import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
@@ -45,6 +48,7 @@ import androidx.compose.ui.platform.LocalHapticFeedback
 import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.res.stringResource
 import androidx.compose.ui.tooling.preview.Preview
+import androidx.compose.ui.unit.LayoutDirection
 import androidx.compose.ui.unit.dp
 import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import i.am.shiro.amai.R
@@ -267,20 +271,37 @@ fun DetailBody(
         }
 
         itemsIndexed(model.thumbnails) { index, thumbnail ->
-            val thumbnailModifier = if (index == highlightedPageIndex) {
-                Modifier.border(
-                    width = 2.dp,
-                    color = MaterialTheme.colorScheme.secondary
+            Box(
+                modifier = Modifier.clickable(onClick = { onThumbnailClick(index) })
+            ) {
+                BookThumbnail(
+                    path = thumbnail.path,
+                    aspectRatio = thumbnail.aspectRatio,
                 )
-            } else {
-                Modifier
+                if (index == highlightedPageIndex) {
+                    Icon(
+                        painter = painterResource(R.drawable.ic_book_ribbon),
+                        contentDescription = null,
+                        tint = MaterialTheme.colorScheme.onPrimary,
+                        modifier = Modifier
+                            .align(Alignment.TopEnd)
+                            .background(MaterialTheme.colorScheme.primary, TriangleTopEndShape)
+                            .padding(top = 4.dp, end = 4.dp, bottom = 20.dp, start = 20.dp)
+                            .size(16.dp)
+                    )
+                }
             }
-            BookThumbnail(
-                path = thumbnail.path,
-                aspectRatio = thumbnail.aspectRatio,
-                modifier = thumbnailModifier.clickable(onClick = { onThumbnailClick(index) })
-            )
         }
+    }
+}
+
+private val TriangleTopEndShape = GenericShape { size, layoutDirection ->
+    if (layoutDirection == LayoutDirection.Ltr) {
+        lineTo(size.width, 0f)
+        lineTo(size.width, size.height)
+    } else if (layoutDirection == LayoutDirection.Rtl) {
+        lineTo(0f, size.height)
+        lineTo(size.width, 0f)
     }
 }
 
@@ -300,7 +321,7 @@ fun DetailContentPreview() {
     AmaiTheme {
         DetailContent(
             model = sampleModel(),
-            highlightedPageIndex = null,
+            highlightedPageIndex = 1,
             onBackClick = {},
             onShareClick = {},
             onFavoriteToggle = {},
