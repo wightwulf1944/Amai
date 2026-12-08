@@ -23,7 +23,7 @@ fun BookGrid(
     gridState: LazyStaggeredGridState = rememberLazyStaggeredGridState(),
     contentPadding: PaddingValues
 ) {
-    val flingBehavior = rememberVelocityScalingFlingBehavior(0.7f)
+    val flingBehavior = rememberVelocityScalingFlingBehavior(0.8f)
 
     LazyVerticalStaggeredGrid(
         columns = Adaptive(128.dp),
