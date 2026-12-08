@@ -41,6 +41,7 @@ import androidx.compose.ui.input.key.onKeyEvent
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.tooling.preview.Preview
 import androidx.compose.ui.unit.dp
+import androidx.lifecycle.compose.collectAsStateWithLifecycle
 import coil3.SingletonImageLoader
 import coil3.annotation.ExperimentalCoilApi
 import coil3.compose.AsyncImage
@@ -67,11 +68,14 @@ fun ReadScreen(
         parametersOf(bookId)
     }
 ) {
-    ReadContent(
-        initialPage = initialPage,
-        pages = viewModel.pages,
-        onClose = onClose
-    )
+    val pages by viewModel.pagesFlow.collectAsStateWithLifecycle()
+    if (pages.isNotEmpty()) {
+        ReadContent(
+            initialPage = initialPage,
+            pages = pages,
+            onClose = onClose
+        )
+    }
 }
 
 @Composable
@@ -80,8 +84,6 @@ fun ReadContent(
     pages: List<Page>,
     onClose: (Int) -> Unit
 ) {
-    if (pages.isEmpty()) return
-
     val pagerState = rememberPagerState(initialPage = initialPage) { pages.size }
     val focusRequester = remember { FocusRequester() }
     var turboOn by remember { mutableStateOf(false) }

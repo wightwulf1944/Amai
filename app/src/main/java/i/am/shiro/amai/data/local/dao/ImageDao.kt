@@ -4,6 +4,7 @@ import androidx.room.Dao
 import androidx.room.Query
 import androidx.room.Upsert
 import i.am.shiro.amai.data.local.entity.ImageEntity
+import kotlinx.coroutines.flow.Flow
 
 @Dao
 interface ImageDao {
@@ -15,5 +16,5 @@ interface ImageDao {
     suspend fun deleteByBookId(bookId: Int)
 
     @Query("SELECT * FROM ImageEntity WHERE bookId = :bookId ORDER BY pageIndex")
-    suspend fun findByBookId(bookId: Int): List<ImageEntity>
+    fun findByBookId(bookId: Int): Flow<List<ImageEntity>>
 }

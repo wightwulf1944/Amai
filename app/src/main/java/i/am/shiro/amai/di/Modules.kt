@@ -10,7 +10,7 @@ import i.am.shiro.amai.data.remote.UserAgentInterceptor
 import i.am.shiro.amai.data.repository.BookRepository
 import i.am.shiro.amai.data.repository.FavoritesRepository
 import i.am.shiro.amai.data.repository.GalleryRepository
-import i.am.shiro.amai.data.repository.ReadRepository
+import i.am.shiro.amai.data.repository.PagesRepository
 import i.am.shiro.amai.data.repository.SuggestionsRepository
 import i.am.shiro.amai.ui.viewmodel.DetailViewModel
 import i.am.shiro.amai.ui.viewmodel.FavoritesViewModel
@@ -68,7 +68,7 @@ val mainModule = module {
 
     single { BookRepository(get(), get()) }
     single { GalleryRepository(get(), get()) }
-    single { ReadRepository(get()) }
+    single { PagesRepository(get()) }
     single { FavoritesRepository(get()) }
     single { SuggestionsRepository(get(), get()) }
 
