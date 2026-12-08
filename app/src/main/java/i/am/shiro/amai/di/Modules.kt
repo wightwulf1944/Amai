@@ -11,7 +11,7 @@ import i.am.shiro.amai.data.repository.BookRepository
 import i.am.shiro.amai.data.repository.FavoritesRepository
 import i.am.shiro.amai.data.repository.GalleryRepository
 import i.am.shiro.amai.data.repository.ReadRepository
-import i.am.shiro.amai.data.repository.SearchRepository
+import i.am.shiro.amai.data.repository.SuggestionsRepository
 import i.am.shiro.amai.ui.viewmodel.DetailViewModel
 import i.am.shiro.amai.ui.viewmodel.FavoritesViewModel
 import i.am.shiro.amai.ui.viewmodel.NhentaiLatestViewModel
@@ -34,7 +34,8 @@ val mainModule = module {
         Room.databaseBuilder(androidContext(), AmaiDatabase::class.java, "amai")
             .addMigrations(
                 AmaiDatabase.MIGRATION_32_33,
-                AmaiDatabase.MIGRATION_35_36
+                AmaiDatabase.MIGRATION_35_36,
+                AmaiDatabase.MIGRATION_36_37
             )
             .fallbackToDestructiveMigration(dropAllTables = true)
             .build()
@@ -69,7 +70,7 @@ val mainModule = module {
     single { GalleryRepository(get(), get()) }
     single { ReadRepository(get()) }
     single { FavoritesRepository(get()) }
-    single { SearchRepository(get()) }
+    single { SuggestionsRepository(get(), get()) }
 
     viewModelOf(::SearchViewModel)
     viewModelOf(::FavoritesViewModel)

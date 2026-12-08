@@ -8,5 +8,6 @@ class TagEntity(
     @PrimaryKey
     val tagId: Int,
     val type: String,
-    val name: String
+    val name: String,
+    val count: Int,
 )

@@ -24,7 +24,7 @@ import i.am.shiro.amai.data.local.entity.ImageEntity
 import i.am.shiro.amai.data.local.entity.TagEntity
 
 @Database(
-    version = 36,
+    version = 37,
     exportSchema = true,
     entities = [
         BookEntity::class,
@@ -81,6 +81,10 @@ abstract class AmaiDatabase : RoomDatabase() {
             it.execSQL("CREATE TABLE IF NOT EXISTS TagEntity (tagId INTEGER PRIMARY KEY NOT NULL, type TEXT NOT NULL, name TEXT NOT NULL)")
             it.execSQL("CREATE TABLE IF NOT EXISTS BookTagJunctionEntity (bookId INTEGER NOT NULL, tagId INTEGER NOT NULL, PRIMARY KEY(`bookId`, `tagId`), FOREIGN KEY(`bookId`) REFERENCES `BookEntity`(`bookId`) ON UPDATE NO ACTION ON DELETE CASCADE , FOREIGN KEY(`tagId`) REFERENCES `TagEntity`(`tagId`) ON UPDATE NO ACTION ON DELETE CASCADE )")
             it.execSQL("CREATE INDEX IF NOT EXISTS index_BookTagJunctionEntity_tagId ON BookTagJunctionEntity (tagId)")
+        }
+
+        val MIGRATION_36_37 = Migration(36, 37) {
+            it.execSQL("ALTER TABLE TagEntity ADD COLUMN count INTEGER NOT NULL DEFAULT 0")
         }
     }
 

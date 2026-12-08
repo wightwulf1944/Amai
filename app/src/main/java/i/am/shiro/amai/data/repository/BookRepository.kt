@@ -89,7 +89,8 @@ class BookRepository(
         TagEntity(
             tagId = it.id,
             name = it.name,
-            type = it.type
+            type = it.type,
+            count = it.count
         )
     }
 
